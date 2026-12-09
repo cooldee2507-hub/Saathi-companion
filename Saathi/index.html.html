@@ -1,0 +1,867 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Saathi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700&family=Noto+Sans+Devanagari:wght@400;700&display=swap">
+<style>
+/* Layout: one phone-width column. Sticky header with role switch, tab bar at the bottom.
+   The teal check-in card (elder) and the status card (caregiver) carry the colour; SOS is the only red block. */
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#EDF2F1; --surface:#FFFFFF; --ink:#10282D; --muted:#53696E; --line:#D2DEDC;
+  --brand:#0E5A61; --on-brand:#FFFFFF; --brand-soft:#DCECEB; --link:#0E5A61; --focus:#1A56DB;
+  --marigold:#F2A93B;
+  --good:#23764A; --good-soft:#DDF1E5; --warn:#8F5600; --warn-soft:#FCEBCB; --bad:#B3261E; --bad-soft:#FBE0DD;
+  --sos:#C62828; --on-sos:#FFFFFF;
+  --font-display:'Bricolage Grotesque','Noto Sans Devanagari',system-ui,sans-serif;
+  --font-body:'Atkinson Hyperlegible','Noto Sans Devanagari',system-ui,sans-serif;
+  --scale:1;
+  font-size:calc(16px*var(--scale));
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B181B; --surface:#12262A; --ink:#E6F0EF; --muted:#9BB2B4; --line:#244045;
+    --brand:#1D6F76; --on-brand:#FFFFFF; --brand-soft:#173B40; --link:#7CCFD4; --focus:#8AB4FF;
+    --marigold:#F2B24C;
+    --good:#5CC58B; --good-soft:#14301F; --warn:#F0B35A; --warn-soft:#3A2A0C; --bad:#FF8A80; --bad-soft:#3D1A18;
+    --sos:#D32F2F; --on-sos:#FFFFFF;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0B181B; --surface:#12262A; --ink:#E6F0EF; --muted:#9BB2B4; --line:#244045;
+  --brand:#1D6F76; --on-brand:#FFFFFF; --brand-soft:#173B40; --link:#7CCFD4; --focus:#8AB4FF;
+  --marigold:#F2B24C;
+  --good:#5CC58B; --good-soft:#14301F; --warn:#F0B35A; --warn-soft:#3A2A0C; --bad:#FF8A80; --bad-soft:#3D1A18;
+  --sos:#D32F2F; --on-sos:#FFFFFF;
+  color-scheme:dark;
+}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 var(--font-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;line-height:1.2}
+h1{font-size:1.75rem;font-weight:700}
+h2{font-size:1.3rem;font-weight:700}
+h3{font-size:1.1rem;font-weight:700}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.app{max-width:520px;margin:0 auto;padding-bottom:6.5rem}
+.stack{display:grid;gap:1.15rem;min-width:0}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+.eyebrow{font:700 .75rem var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.ic{width:1.4rem;height:1.4rem;flex:none}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding-block:.7rem}
+.brand{display:flex;align-items:center;gap:.5rem;font:700 1.35rem var(--font-display)}
+.brand-mark{width:1.9rem;height:1.9rem;flex:none}
+.top-right{display:flex;align-items:center;gap:.5rem}
+.seg{display:inline-flex;background:var(--brand-soft);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;padding:.4rem .75rem;border-radius:999px;font:700 .85rem var(--font-body);color:var(--ink);min-height:2.2rem}
+.seg button[aria-pressed="true"]{background:var(--brand);color:var(--on-brand)}
+.seg.wide{display:flex}
+.seg.wide button{flex:1;min-height:2.8rem;font-size:1rem}
+.sos-pill{display:inline-flex;align-items:center;gap:.35rem;background:var(--sos);color:var(--on-sos);border:0;border-radius:999px;padding:.4rem .8rem;font:700 .9rem var(--font-body);min-height:2.4rem}
+.sos-pill .ic{width:1.1rem;height:1.1rem}
+.iconbtn{display:inline-grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.iconbtn[aria-pressed="true"]{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+
+/* buttons + inputs */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:2.9rem;padding:.55rem 1.1rem;border-radius:12px;border:0;font:700 1rem var(--font-body);background:var(--brand);color:var(--on-brand);text-align:center}
+.btn.ghost{background:transparent;color:var(--link);border:1.5px solid var(--line)}
+.btn.light{background:var(--surface);color:var(--ink)}
+.btn.danger{background:var(--sos);color:var(--on-sos)}
+.btn.big{min-height:3.8rem;font-size:1.15rem;width:100%}
+.btn.sm{min-height:2.4rem;padding:.3rem .85rem;font-size:.9rem;border-radius:10px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.linkbtn{background:none;border:0;padding:.25rem 0;font:700 .95rem var(--font-body);text-decoration:underline;text-underline-offset:3px;text-align:left}
+input,select{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:.6rem .8rem;min-height:2.9rem;width:100%;min-width:0}
+label.f{display:grid;gap:.3rem;font-weight:700;font-size:.9rem}
+.form-row{display:flex;gap:.5rem;align-items:stretch}
+.form-row .btn{flex:none}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.7rem}
+
+/* elder: greeting + check-in */
+.hello{display:grid;gap:.2rem;padding-top:.3rem}
+.checkin{background:var(--brand);color:var(--on-brand);border-radius:22px;padding:1.25rem;display:grid;gap:1rem}
+.checkin .eyebrow{color:inherit;opacity:.85}
+.checkin h2{font-size:1.55rem}
+.moods{display:grid;gap:.6rem}
+.mood{display:flex;align-items:center;gap:.9rem;min-height:4.3rem;background:var(--surface);color:var(--ink);border:2px solid transparent;border-radius:16px;padding:.6rem 1rem;font:700 1.2rem var(--font-body);text-align:left;width:100%}
+.mood .ic{width:2.4rem;height:2.4rem}
+.mood.good .ic{color:var(--good)}
+.mood.okay .ic{color:var(--warn)}
+.mood.unwell .ic{color:var(--bad)}
+.checkin :focus-visible{outline-color:var(--marigold)}
+.done-row{display:flex;align-items:center;gap:.9rem}
+.done-row .ic{width:2.6rem;height:2.6rem;background:var(--surface);border-radius:50%;padding:.2rem}
+.done-row .ic.good{color:var(--good)} .done-row .ic.okay{color:var(--warn)} .done-row .ic.unwell{color:var(--bad)}
+.checkin .linkbtn{color:var(--on-brand)}
+.quote{background:rgba(255,255,255,.14);border-radius:12px;padding:.6rem .8rem}
+
+/* generic surfaces */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1rem;display:grid;gap:.75rem;min-width:0}
+.sec-title{font:700 .78rem var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.notice{background:var(--warn-soft);color:var(--ink);border-radius:14px;padding:.8rem 1rem}
+.pill{display:inline-flex;align-items:center;gap:.3rem;padding:.12rem .6rem;border-radius:999px;font:700 .75rem var(--font-body);white-space:nowrap;background:var(--brand-soft);color:var(--ink)}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.sos-big{display:flex;align-items:center;justify-content:center;gap:.8rem;width:100%;min-height:4.8rem;border:0;border-radius:20px;background:var(--sos);color:var(--on-sos);padding:.8rem 1rem;font:700 1.3rem var(--font-display);text-align:left}
+.sos-big .ic{width:2rem;height:2rem}
+.sos-big small{display:block;font:400 .9rem var(--font-body);opacity:.92}
+
+/* reminders */
+.rem{display:grid;grid-template-columns:auto 1fr;gap:.8rem;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1rem;min-width:0}
+.rem.overdue{border-color:var(--warn)}
+.rem-ic{width:2.8rem;height:2.8rem;border-radius:14px;display:grid;place-items:center;background:var(--brand-soft);color:var(--link)}
+.rem-ic.medication{background:var(--bad-soft);color:var(--bad)}
+.rem-ic.activity{background:var(--good-soft);color:var(--good)}
+.rem-body{display:grid;gap:.25rem;min-width:0}
+.rem-body .btn{margin-top:.4rem}
+.rem-actions{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.3rem}
+.row{display:flex;gap:.7rem;align-items:center;padding:.75rem 0;border-top:1px solid var(--line);min-width:0}
+.row:first-child{border-top:0}
+.row .grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.row .when{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.9rem;white-space:nowrap}
+
+/* chat */
+.thread{display:flex;flex-direction:column;gap:.55rem}
+.bubble{max-width:84%;padding:.6rem .85rem;border-radius:18px;overflow-wrap:anywhere;background:var(--surface);border:1px solid var(--line);display:grid;gap:.3rem;justify-items:start}
+.bubble.me{align-self:flex-end;background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.bubble .meta{font-size:.72rem;opacity:.75}
+.chips{display:flex;gap:.45rem;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:.4rem .85rem;font:700 .9rem var(--font-body);color:var(--ink)}
+.composer{display:flex;gap:.5rem}
+.composer .btn{flex:none}
+
+/* caregiver status */
+.status{border-radius:22px;padding:1.2rem;display:grid;gap:.6rem;background:var(--brand-soft)}
+.status.good{background:var(--good-soft)} .status.warn{background:var(--warn-soft)} .status.bad{background:var(--bad-soft)}
+.status h1{font-size:1.6rem}
+.status .actions{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.2rem}
+.banner{display:flex;align-items:center;gap:.7rem;background:var(--bad-soft);color:var(--ink);border-radius:14px;padding:.75rem 1rem;border:0;width:100%;text-align:left;font-weight:700}
+.banner .ic{color:var(--bad)}
+
+/* chart */
+.chart{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:.3rem;height:9rem}
+.col{display:flex;flex-direction:column;gap:.25rem;height:100%;min-width:0}
+.barwrap{flex:1;display:flex;align-items:flex-end;min-height:0}
+.bar{width:100%;border-radius:5px 5px 0 0}
+.bar.good{background:var(--good)} .bar.okay{background:var(--warn)} .bar.unwell{background:var(--bad)}
+.bar.missed{background:repeating-linear-gradient(45deg,var(--line) 0 4px,transparent 4px 8px);border:1px solid var(--line)}
+.bar.pending{border:1.5px dashed var(--muted);background:transparent}
+.dl{text-align:center;font-size:.7rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.dl.today{color:var(--ink);font-weight:700}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:.75rem;height:.75rem;border-radius:3px;margin-right:.3rem;vertical-align:-.05rem}
+.legend .g{background:var(--good)} .legend .o{background:var(--warn)} .legend .u{background:var(--bad)}
+.legend .m{background:repeating-linear-gradient(45deg,var(--line) 0 3px,transparent 3px 6px);border:1px solid var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
+.stat{display:grid;gap:.1rem}
+.stat b{font:700 1.5rem var(--font-display);font-variant-numeric:tabular-nums}
+.stat span{font-size:.8rem;color:var(--muted)}
+.entry{display:grid;gap:.2rem;padding:.75rem 0;border-top:1px solid var(--line)}
+.entry:first-child{border-top:0}
+.entry .head{display:flex;gap:.6rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+
+/* alerts */
+.alert{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1rem;display:grid;gap:.7rem;min-width:0}
+.alert.open{border-color:var(--bad)}
+.alert .head{display:flex;gap:.5rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.stepper{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem}
+.step{display:grid;gap:.25rem;justify-items:center;text-align:center;font-size:.7rem;color:var(--muted)}
+.step i{width:1.2rem;height:1.2rem;border-radius:50%;border:2px solid var(--line);display:block}
+.step.on{color:var(--ink);font-weight:700}
+.step.on i{background:var(--brand);border-color:var(--brand)}
+.actions{display:flex;gap:.5rem;flex-wrap:wrap}
+
+/* settings */
+.switch{display:flex;align-items:center;justify-content:space-between;gap:1rem;font-weight:700}
+.switch input{width:1.6rem;height:1.6rem;min-height:0;accent-color:var(--brand);flex:none}
+.log{font:.78rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);display:grid;gap:.2rem;overflow-wrap:anywhere}
+.code{font:700 1.5rem var(--font-display);letter-spacing:.12em;background:var(--brand-soft);border-radius:12px;padding:.4rem .9rem;display:inline-block}
+
+/* tab bar */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);
+  padding-top:.35rem;padding-bottom:calc(.35rem + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.tabs-in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:.25rem}
+.tab{position:relative;display:grid;justify-items:center;gap:.15rem;border:0;background:transparent;border-radius:12px;padding:.4rem .2rem;min-height:3.5rem;color:var(--muted);font:700 .75rem var(--font-body)}
+.tab[aria-current="page"]{color:var(--link);background:var(--brand-soft)}
+.tab .ic{width:1.5rem;height:1.5rem}
+.badge{position:absolute;top:.15rem;right:calc(50% - 1.5rem);background:var(--sos);color:var(--on-sos);border-radius:999px;min-width:1.15rem;height:1.15rem;font:700 .7rem/1.15rem var(--font-body);text-align:center;padding:0 .3rem}
+
+/* toasts + overlay */
+.toasts{position:fixed;top:calc(env(safe-area-inset-top,0px) + .5rem);left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:.5rem;justify-items:center;pointer-events:none;z-index:30}
+.toast{max-width:520px;width:100%;background:var(--ink);color:var(--bg);border-radius:14px;padding:.7rem .95rem;display:grid;gap:.1rem}
+.toast .eyebrow{color:inherit;opacity:.7}
+.overlay{position:fixed;inset:0;z-index:20;background:color-mix(in srgb,var(--ink) 60%,transparent);display:grid;place-items:center;
+  padding:1rem max(16px,env(safe-area-inset-right,0px)) 1rem max(16px,env(safe-area-inset-left,0px))}
+.panel{background:var(--surface);border-radius:24px;padding:1.4rem;max-width:460px;width:100%;display:grid;gap:1rem;max-height:100%;overflow:auto}
+.panel .ic.big{width:3rem;height:3rem;color:var(--sos)}
+.panel .ic.ok{width:3rem;height:3rem;color:var(--good)}
+@media (prefers-reduced-motion:no-preference){
+  .toast{animation:in .25s ease-out}
+  @keyframes in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+}
+</style>
+
+<div id="root"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='saathi-prototype-v1';
+var S;
+var booting=true;
+
+/* ---------- helpers ---------- */
+function $(s,el){return (el||document).querySelector(s);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function pad(n){return String(n).padStart(2,'0');}
+function dkey(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function uid(){return Math.random().toString(36).slice(2,9);}
+function fmtTime(iso){return new Date(iso).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});}
+function fmt12(hhmm){var p=hhmm.split(':').map(Number);return new Date(2000,0,1,p[0],p[1]).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});}
+function ago(iso){
+  var m=Math.round((Date.now()-new Date(iso))/60000);
+  if(m<1)return 'just now'; if(m<60)return m+' min ago';
+  var h=Math.round(m/60); if(h<24)return h+' h ago';
+  var d=Math.round(h/24); return d===1?'yesterday':d+' days ago';
+}
+function dayLabel(d){
+  var k=dkey(d),n=new Date(); if(k===dkey(n))return 'Today';
+  var y=new Date(n); y.setDate(y.getDate()-1); if(k===dkey(y))return 'Yesterday';
+  return d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+}
+function atTime(date,time){var p=time.split(':').map(Number);var d=new Date(date);d.setHours(p[0],p[1],0,0);return d;}
+var WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+/* ---------- icons ---------- */
+var IC={
+  home:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+  bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+  send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
+  pill:'<rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M8.7 8.7l6.6 6.6"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  pulse:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/>',
+  heart:'<path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/>',
+  mgood:'<circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.6 2.4 2.4 4 2.4s3-.8 4-2.4"/><path d="M9 9.5v.01M15 9.5v.01"/>',
+  mokay:'<circle cx="12" cy="12" r="9"/><path d="M8.5 15h7"/><path d="M9 9.5v.01M15 9.5v.01"/>',
+  munwell:'<circle cx="12" cy="12" r="9"/><path d="M8 16.5c1-1.6 2.4-2.4 4-2.4s3 .8 4 2.4"/><path d="M9 9.5v.01M15 9.5v.01"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'
+};
+function ic(n,c){return '<svg class="ic '+(c||'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';}
+
+/* ---------- text (elder screens can switch to Hindi) ---------- */
+var I18N={
+  en:{gm:'Good morning',ga:'Good afternoon',ge:'Good evening',q:'How are you feeling today?',good:'Feeling good',okay:'Just okay',unwell:'Not well',
+    ci:"Today's check-in",thanks:'Thank you, you are checked in.',at:'Checked in at',change:'Change my answer',notePh:'Add a note for your family (optional)',send:'Send',
+    next:'Next reminder',alldone:'All reminders are done for today.',done:'Done',undo:'Undo',sosT:'SOS: I need help',sosHint:'Asks before it sends anything',
+    home:'Home',reminders:'Reminders',talk:'Talk',settings:'Settings',today:'Today',coming:'Coming up',family:'Family',companion:'Companion',
+    fam:'Message from family',reply:'Reply',overdue:'Overdue',upcoming:'Upcoming',later:'Later'},
+  hi:{gm:'सुप्रभात',ga:'नमस्कार',ge:'शुभ संध्या',q:'आज आप कैसा महसूस कर रहे हैं?',good:'अच्छा लग रहा है',okay:'ठीक-ठाक',unwell:'तबीयत ठीक नहीं',
+    ci:'आज का चेक-इन',thanks:'धन्यवाद, आपका चेक-इन हो गया।',at:'चेक-इन का समय',change:'जवाब बदलें',notePh:'परिवार के लिए एक संदेश (वैकल्पिक)',send:'भेजें',
+    next:'अगला रिमाइंडर',alldone:'आज के सभी रिमाइंडर पूरे हो गए।',done:'हो गया',undo:'वापस करें',sosT:'SOS: मुझे मदद चाहिए',sosHint:'भेजने से पहले पूछेगा',
+    home:'होम',reminders:'रिमाइंडर',talk:'बातचीत',settings:'सेटिंग्स',today:'आज',coming:'आगे',family:'परिवार',companion:'साथी',
+    fam:'परिवार का संदेश',reply:'जवाब दें',overdue:'देर हो गई',upcoming:'आने वाला',later:'बाद में'}
+};
+function t(k){var L=S.settings.lang;return (I18N[L]&&I18N[L][k])||I18N.en[k]||k;}
+var ML={good:'Feeling good',okay:'Just okay',unwell:'Not well'};
+var TYPE_LABEL={medication:'Medication',appointment:'Appointment',activity:'Activity'};
+var TYPE_ICON={medication:'pill',appointment:'calendar',activity:'pulse'};
+var ALERT_LABEL={missed_checkin:'Missed check-in',not_well:'Not well',missed_med:'Missed medication',sos:'SOS'};
+var ALERT_TONE={missed_checkin:'warn',not_well:'bad',missed_med:'warn',sos:'bad'};
+
+/* ---------- data (mirrors the Firestore collections in the design) ---------- */
+function seed(){
+  var now=new Date(), tomorrow=new Date(now); tomorrow.setDate(tomorrow.getDate()+1);
+  var st=['good','good','okay','good','good','unwell','okay','good','good','missed','good','okay','good','good'];
+  var notes={2:'Slept late, a little tired.',5:'Knee pain after climbing the stairs.',6:'A neighbour visited in the evening.',11:'Wanted to talk to Priya.'};
+  var checkins=[];
+  st.forEach(function(s,i){
+    if(s==='missed')return;
+    var d=new Date(now); d.setDate(d.getDate()-(i+1)); d.setHours(8+(i%3),10+(i*7)%45,0,0);
+    checkins.push({id:'c'+i,userId:'u1',status:s,ts:d.toISOString(),notes:notes[i]||''});
+  });
+  function ago_(h){return new Date(now.getTime()-h*3600000).toISOString();}
+  return {v:1,
+    users:{elder:{id:'u1',name:'Lakshmi Devi',first:'Lakshmi',role:'elder',phone:'+91 90000 00000',code:'SAA-4827'},
+           caregiver:{id:'u2',name:'Priya',first:'Priya',role:'caregiver',phone:'+91 90000 00001'}},
+    linked:true,
+    contacts:[{id:'k1',name:'Priya (daughter)',phone:'+91 90000 00001',kind:'caregiver'},
+              {id:'k2',name:'Rohan (son)',phone:'+91 90000 00002',kind:'second'},
+              {id:'k3',name:'Dr. Mehta, Sunrise Clinic',phone:'+91 90000 00003',kind:'other'}],
+    checkins:checkins,
+    reminders:[
+      {id:'r1',type:'medication',title:'Metformin 500 mg',detail:'After breakfast',time:'08:00',repeat:'daily',doneOn:[dkey(now)]},
+      {id:'r2',type:'activity',title:'Evening walk',detail:'Around the park, 20 minutes',time:'17:30',repeat:'daily',doneOn:[]},
+      {id:'r3',type:'medication',title:'Amlodipine 5 mg',detail:'After dinner',time:'20:30',repeat:'daily',doneOn:[]},
+      {id:'r4',type:'appointment',title:'Dr. Mehta, blood pressure review',detail:'Sunrise Clinic, 2nd floor',time:'10:30',repeat:'once',date:dkey(tomorrow),doneOn:[]},
+      {id:'r5',type:'activity',title:'Video call with Anaya',detail:'Granddaughter',time:'18:00',repeat:'weekly',dow:0,doneOn:[]}
+    ],
+    alerts:[{id:'a0',key:'seed:1',type:'not_well',title:'Lakshmi reported not feeling well',detail:'Knee pain after climbing the stairs.',
+      status:'resolved',acked:true,escalated:false,ts:new Date(now.getTime()-6*86400000).toISOString(),note:'Priya called and checked in.'}],
+    messages:[
+      {id:'m1',from:'u2',to:'u1',text:'Good morning! Did you take your tablets?',ts:ago_(35)},
+      {id:'m2',from:'u1',to:'u2',text:'Yes, all done. Thank you.',ts:ago_(34.5)},
+      {id:'m3',from:'u2',to:'u1',text:"I will call you after 8 pm. Eat well and drink water.",ts:ago_(2)}
+    ],
+    companion:[{from:'bot',text:'Hello, I am your companion. We can chat, I can read out your next medicine, or I can tell Priya if you are unwell.',ts:ago_(0.1)}],
+    settings:{deadline:'11:00',notifications:true,lang:'en',size:'large'},
+    log:[],
+    ui:{role:'elder',tab:'home',talk:'family',sos:null,editCheckin:false,joke:0}
+  };
+}
+function load(){
+  try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.v===1){o.ui.sos=null;return o;}}}catch(e){}
+  return seed();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function E(){return S.users.elder;} function C(){return S.users.caregiver;}
+function log(msg){S.log.unshift({ts:new Date().toISOString(),msg:msg});S.log=S.log.slice(0,40);}
+
+/* ---------- notifications (simulated FCM) ---------- */
+function showToast(eyebrow,title,body){
+  if(booting)return;
+  var box=$('#toasts');if(!box)return;
+  var d=document.createElement('div');d.className='toast';
+  d.innerHTML='<span class="eyebrow">'+esc(eyebrow)+'</span><strong>'+esc(title)+'</strong>'+(body?'<span class="small">'+esc(body)+'</span>':'');
+  box.appendChild(d);
+  setTimeout(function(){d.remove();},5200);
+}
+function pushNote(to,title,body,urgent){
+  if(!S.settings.notifications&&!urgent){log('FCM push held back (notifications off) to '+to);return;}
+  log('FCM push to '+to+': '+title);
+  showToast('Push notification to '+to,title,body);
+}
+
+/* ---------- check-ins ---------- */
+function todayCheckin(){var k=dkey(new Date());return S.checkins.find(function(c){return dkey(new Date(c.ts))===k;});}
+function submitCheckin(status){
+  var now=new Date(),k=dkey(now),removed=[];
+  S.checkins=S.checkins.filter(function(c){if(dkey(new Date(c.ts))===k){removed.push(c.id);return false;}return true;});
+  S.alerts.forEach(function(a){removed.forEach(function(id){if(a.key==='not_well:'+id&&a.status!=='resolved')resolve(a,'Answer was changed.');});});
+  var c={id:uid(),userId:'u1',status:status,ts:now.toISOString(),notes:''};
+  S.checkins.push(c);
+  log('checkins.add status='+status);
+  S.alerts.forEach(function(a){if(a.type==='missed_checkin'&&a.status!=='resolved'&&a.key==='missed_checkin:'+k)resolve(a,'Check-in received at '+fmtTime(c.ts)+'.');});
+  if(status==='unwell'){
+    addAlert({type:'not_well',key:'not_well:'+c.id,title:E().first+' reported not feeling well',detail:'Daily check-in answer: Not well.'});
+  }else if(S.linked){
+    log('Caregiver status updated: '+ML[status]);
+  }
+}
+
+/* ---------- reminders ---------- */
+function dueOn(r,d){if(r.repeat==='daily')return true;if(r.repeat==='weekly')return d.getDay()===r.dow;return r.date===dkey(d);}
+function occ(r){
+  var now=new Date();
+  for(var i=0;i<32;i++){
+    var d=new Date(now);d.setDate(d.getDate()+i);
+    if(dueOn(r,d)){
+      var k=dkey(d);
+      if(i===0){var done=r.doneOn.indexOf(k)>-1;return {r:r,d:d,k:k,today:true,status:done?'done':(now>atTime(d,r.time)?'overdue':'upcoming')};}
+      return {r:r,d:d,k:k,today:false,status:'later'};
+    }
+  }
+  return null;
+}
+function occurrences(){
+  var rank={overdue:0,upcoming:1,later:2,done:3};
+  return S.reminders.map(occ).filter(Boolean).sort(function(a,b){
+    if(rank[a.status]!==rank[b.status])return rank[a.status]-rank[b.status];
+    return atTime(a.d,a.r.time)-atTime(b.d,b.r.time);
+  });
+}
+function markDone(id,undo){
+  var r=S.reminders.find(function(x){return x.id===id;});if(!r)return;
+  var k=dkey(new Date()),i=r.doneOn.indexOf(k);
+  if(undo){if(i>-1)r.doneOn.splice(i,1);log('reminders.undo '+r.title);return;}
+  if(i<0)r.doneOn.push(k);
+  log('reminders.done '+r.title);
+  S.alerts.forEach(function(a){if(a.key==='missed_med:'+r.id+':'+k&&a.status!=='resolved')resolve(a,'Marked done by '+E().first+'.');});
+}
+function scheduleText(r){
+  if(r.repeat==='daily')return 'Every day';
+  if(r.repeat==='weekly')return 'Every '+WD[r.dow];
+  return new Date(r.date+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+}
+
+/* ---------- alert engine ---------- */
+function addAlert(o){
+  if(S.alerts.some(function(a){return a.key===o.key;}))return null;
+  var a={id:uid(),key:o.key,type:o.type,title:o.title,detail:o.detail,status:o.status||'open',acked:false,escalated:!!o.escalated,ts:new Date().toISOString(),notified:o.notified};
+  S.alerts.unshift(a);
+  log('alerts.add type='+a.type);
+  if(S.linked)pushNote(C().first,a.title,a.detail);
+  return a;
+}
+function resolve(a,note){a.status='resolved';a.note=note||'';a.resolvedTs=new Date().toISOString();log('alerts.resolve '+a.type);}
+function secondContact(){return S.contacts.find(function(c){return c.kind==='second';})||S.contacts.find(function(c){return c.kind==='other';});}
+function escalate(a,auto){
+  var c=secondContact();
+  a.escalated=true;a.status='escalated';
+  log((auto?'auto-':'')+'escalate to '+(c?c.name:'no second contact'));
+  if(c)pushNote(c.name,(auto?'Escalated: ':'')+a.title,'No response from '+C().first+' yet.',true);
+}
+function runChecks(){
+  var changed=false,now=new Date(),today=dkey(now);
+  if(S.linked){
+    var dl=atTime(now,S.settings.deadline);
+    if(now>dl&&!todayCheckin()){
+      if(addAlert({type:'missed_checkin',key:'missed_checkin:'+today,title:E().first+' has not checked in today',detail:'Check-in was due by '+fmt12(S.settings.deadline)+'.'}))changed=true;
+    }
+    S.reminders.filter(function(r){return r.type==='medication';}).forEach(function(r){
+      var o=occ(r);
+      if(o&&o.today&&o.status==='overdue'&&now-atTime(now,r.time)>60*60000){
+        if(addAlert({type:'missed_med',key:'missed_med:'+r.id+':'+today,title:E().first+' has not marked '+r.title+' as taken',detail:'It was due at '+fmt12(r.time)+'.'}))changed=true;
+      }
+    });
+  }
+  S.alerts.forEach(function(a){
+    if(a.status==='open'&&!a.acked&&!a.escalated&&a.type!=='sos'&&now-new Date(a.ts)>15*60000){escalate(a,true);changed=true;}
+  });
+  if(changed)save();
+  return changed;
+}
+function sendSOS(){
+  var list=S.contacts.filter(function(c){return S.linked||c.kind!=='caregiver';});
+  var a={id:uid(),key:'sos:'+uid(),type:'sos',title:'SOS from '+E().first,detail:'Emergency help requested. Live location link sent (demo).',
+    status:'escalated',acked:false,escalated:true,ts:new Date().toISOString(),notified:list.map(function(c){return c.name;})};
+  S.alerts.unshift(a);
+  log('alerts.add type=sos');
+  list.forEach(function(c){log('FCM push to '+c.name+': SOS with location link');});
+  showToast('Push notification to '+list.length+' contacts','SOS from '+E().first,'Location link attached (demo)');
+  S.ui.sos='sent';
+}
+
+/* ---------- companion (offline rule-based helper) ---------- */
+var JOKES=['Why did the tomato turn red? Because it saw the salad dressing!','What did the tea say to the cup? You hold me together.','Why was the clock sent to school? To learn some tick-tock skills.'];
+var PROMPTS=['What did you have for lunch today?','Tell me about your favourite festival.','Who is the person you enjoy talking to most?','What song makes you smile?'];
+function nextMedLine(){
+  var o=occurrences().find(function(x){return x.r.type==='medication'&&x.today&&x.status!=='done';});
+  if(!o)return "All of today's medicines are marked done. Well done!";
+  return 'Your next medicine is '+o.r.title+' at '+fmt12(o.r.time)+' ('+o.r.detail.toLowerCase()+').';
+}
+function botReply(text){
+  var q=text.toLowerCase(),cg=C().first;
+  if(/chest|breath|fell|fall|faint|unconscious|heart attack|bleeding/.test(q))
+    return {text:'That sounds serious. Please press the red SOS button now so '+cg+' and your emergency contacts are alerted.',sos:true};
+  if(/pain|dizz|hurt|ache|vomit|fever|weak|sick|not well/.test(q))
+    return {text:"I'm sorry you feel this way. Please sit down, rest and sip some water. Shall I tell "+cg+'?',offer:true};
+  if(/lonely|alone|sad|miss|bored/.test(q))
+    return {text:'You are not alone, I am right here. Would you like to share a happy memory, or send a message to '+cg+'?'};
+  if(/medic|tablet|pill|dawa/.test(q))return {text:nextMedLine()};
+  if(/joke|funny|laugh/.test(q)){var j=JOKES[S.ui.joke%JOKES.length];S.ui.joke++;return {text:j};}
+  if(/thank/.test(q))return {text:'You are most welcome. I am always here.'};
+  if(/walk|exercise/.test(q))return {text:'A slow walk is a lovely idea. Wear comfortable shoes, and keep your phone with you.'};
+  if(/^(hi|hello|hey|namaste)\b/.test(q)||/good (morning|evening|afternoon)/.test(q))return {text:'Namaste, '+E().first+'! How is your day going?'};
+  return {text:PROMPTS[S.companion.length%PROMPTS.length]};
+}
+
+/* ---------- views ---------- */
+function moodIcon(s){return ic('m'+s,s);}
+function pillFor(status){
+  var m={done:['good',t('done')],overdue:['warn',t('overdue')],upcoming:['',t('upcoming')],later:['',t('later')]}[status];
+  return '<span class="pill '+m[0]+'">'+esc(m[1])+'</span>';
+}
+function dayStatuses(n){
+  var out=[],now=new Date();
+  for(var i=n-1;i>=0;i--){
+    var d=new Date(now);d.setDate(d.getDate()-i);var k=dkey(d);
+    var c=S.checkins.find(function(x){return dkey(new Date(x.ts))===k;});
+    out.push({d:d,i:i,c:c,status:c?c.status:(i===0?'pending':'missed')});
+  }
+  return out;
+}
+function chart(n){
+  var days=dayStatuses(n),hs={good:100,okay:66,unwell:33,missed:9,pending:100};
+  var nm={good:'Feeling good',okay:'Just okay',unwell:'Not well',missed:'No check-in',pending:'Not yet'};
+  return '<div class="chart" style="--n:'+n+'" role="img" aria-label="Check-in mood for the last '+n+' days">'+days.map(function(x){
+    return '<div class="col"><div class="barwrap"><div class="bar '+x.status+'" style="height:'+hs[x.status]+'%" title="'+esc(dayLabel(x.d)+': '+nm[x.status])+'"></div></div><span class="dl'+(x.i===0?' today':'')+'">'+x.d.getDate()+'</span></div>';
+  }).join('')+'</div>';
+}
+var LEGEND='<div class="legend"><span><i class="g"></i>Good</span><span><i class="o"></i>Okay</span><span><i class="u"></i>Not well</span><span><i class="m"></i>No check-in</span></div>';
+
+function header(){
+  var el=S.ui.role==='elder';
+  var mark='<svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="16" r="9" fill="var(--brand)"/><circle cx="21" cy="16" r="9" fill="var(--marigold)" opacity=".9"/><circle cx="16.5" cy="16" r="3.2" fill="var(--bg)"/></svg>';
+  var right=(el?'<button class="sos-pill" data-act="sos-open" aria-label="SOS, ask for emergency help">'+ic('alert')+'SOS</button>'
+    :'<button class="iconbtn" data-act="tab" data-v="settings" aria-label="Settings" aria-pressed="'+(S.ui.tab==='settings')+'">'+ic('gear')+'</button>')+
+    '<div class="seg" role="group" aria-label="Prototype view"><button data-act="role" data-v="elder" aria-pressed="'+el+'">Elder</button><button data-act="role" data-v="caregiver" aria-pressed="'+(!el)+'">Caregiver</button></div>';
+  return '<header class="top"><div class="brand">'+mark+'Saathi</div><div class="top-right">'+right+'</div></header>';
+}
+function tabsFor(){
+  if(S.ui.role==='elder')return [['home',t('home'),'home'],['reminders',t('reminders'),'clock'],['talk',t('talk'),'chat'],['settings',t('settings'),'gear']];
+  return [['today','Today','home'],['alerts','Alerts','bell'],['history','History','chart'],['reminders','Reminders','clock'],['messages','Messages','chat']];
+}
+function tabbar(){
+  var tabs=tabsFor(),open=S.alerts.filter(function(a){return a.status!=='resolved';}).length;
+  return '<nav class="tabs" aria-label="Main"><div class="tabs-in" style="--n:'+tabs.length+'">'+tabs.map(function(x){
+    var b=(x[0]==='alerts'&&open)?'<span class="badge" aria-label="'+open+' open alerts">'+open+'</span>':'';
+    return '<button class="tab" data-act="tab" data-v="'+x[0]+'"'+(S.ui.tab===x[0]?' aria-current="page"':'')+'>'+b+ic(x[2])+x[1]+'</button>';
+  }).join('')+'</div></nav>';
+}
+
+/* elder: home */
+function elderHome(){
+  var e=E(),ci=todayCheckin(),now=new Date(),hr=now.getHours();
+  var g=hr<12?t('gm'):hr<17?t('ga'):t('ge');
+  var date=now.toLocaleDateString(S.settings.lang==='hi'?'hi-IN':'en-IN',{weekday:'long',day:'numeric',month:'long'});
+  var h='<div class="hello"><p class="eyebrow">'+esc(date)+'</p><h1>'+esc(g)+', '+esc(e.first)+'</h1></div>';
+  if(!S.linked)h+='<p class="notice">You are not linked to a caregiver yet. Share your code <strong>'+esc(e.code)+'</strong> with a family member so they can see how you are doing.</p>';
+  if(ci&&!S.ui.editCheckin){
+    h+='<section class="checkin" aria-label="'+esc(t('ci'))+'"><p class="eyebrow">'+esc(t('ci'))+'</p>'+
+      '<div class="done-row">'+moodIcon(ci.status)+'<div><h2>'+esc(t('thanks'))+'</h2><p>'+esc(t('at'))+' '+esc(fmtTime(ci.ts))+' · '+esc(t(ci.status))+'</p></div></div>'+
+      (ci.notes?'<p class="quote">“'+esc(ci.notes)+'”</p>':
+        '<form data-form="note" class="form-row"><label class="vh" for="note-input">'+esc(t('notePh'))+'</label><input id="note-input" placeholder="'+esc(t('notePh'))+'" autocomplete="off"><button class="btn light" type="submit">'+esc(t('send'))+'</button></form>')+
+      '<button class="linkbtn" data-act="change-checkin">'+esc(t('change'))+'</button></section>';
+  }else{
+    h+='<section class="checkin"><p class="eyebrow">'+esc(t('ci'))+'</p><h2>'+esc(t('q'))+'</h2><div class="moods">'+
+      ['good','okay','unwell'].map(function(s){return '<button class="mood '+s+'" data-act="mood" data-v="'+s+'">'+ic('m'+s)+esc(t(s))+'</button>';}).join('')+'</div>'+
+      (ci?'<button class="linkbtn" data-act="cancel-edit">Keep my first answer</button>':'')+'</section>';
+  }
+  var nx=occurrences().find(function(x){return x.today&&x.status!=='done';});
+  h+='<section class="card"><p class="sec-title">'+esc(t('next'))+'</p>'+(nx?
+    '<div class="rem" style="border:0;padding:0"><div class="rem-ic '+nx.r.type+'">'+ic(TYPE_ICON[nx.r.type])+'</div><div class="rem-body"><h3>'+esc(nx.r.title)+'</h3><p class="muted">'+esc(nx.r.detail)+'</p><p><strong>'+esc(fmt12(nx.r.time))+'</strong> '+pillFor(nx.status)+'</p>'+
+    '<button class="btn" data-act="done" data-id="'+nx.r.id+'">'+ic('check')+esc(t('done'))+'</button></div></div>'
+    :'<p>'+esc(t('alldone'))+'</p>')+'</section>';
+  var last=S.messages.filter(function(m){return m.from==='u2';}).slice(-1)[0];
+  if(last)h+='<section class="card"><p class="sec-title">'+esc(t('fam'))+'</p><p><strong>'+esc(C().first)+'</strong> <span class="muted small">'+esc(ago(last.ts))+'</span></p><p>“'+esc(last.text)+'”</p>'+
+    '<div><button class="btn ghost sm" data-act="goto-talk">'+esc(t('reply'))+'</button></div></section>';
+  h+='<button class="sos-big" data-act="sos-open">'+ic('alert')+'<span>'+esc(t('sosT'))+'<small>'+esc(t('sosHint'))+'</small></span></button>';
+  return '<div class="stack">'+h+'</div>';
+}
+
+/* elder: reminders */
+function elderReminders(){
+  var os=occurrences(),today=os.filter(function(o){return o.today;}),later=os.filter(function(o){return !o.today;});
+  function card(o){
+    var r=o.r,btn='';
+    if(o.today){btn=o.status==='done'?'<div class="rem-actions">'+pillFor('done')+'<button class="linkbtn" data-act="undo" data-id="'+r.id+'">'+esc(t('undo'))+'</button></div>'
+      :'<button class="btn" data-act="done" data-id="'+r.id+'">'+ic('check')+esc(t('done'))+'</button>';}
+    var when=o.today?fmt12(r.time):dayLabel(o.d)+', '+fmt12(r.time);
+    return '<article class="rem '+o.status+'"><div class="rem-ic '+r.type+'">'+ic(TYPE_ICON[r.type])+'</div><div class="rem-body"><h3>'+esc(r.title)+'</h3><p class="muted">'+esc(r.detail)+'</p><p><strong>'+esc(when)+'</strong> '+(o.today&&o.status!=='done'?pillFor(o.status):'')+'</p>'+btn+'</div></article>';
+  }
+  return '<div class="stack"><h1>'+esc(t('reminders'))+'</h1><p class="sec-title">'+esc(t('today'))+'</p>'+
+    (today.length?today.map(card).join(''):'<p class="muted">Nothing is due today.</p>')+
+    (later.length?'<p class="sec-title">'+esc(t('coming'))+'</p>'+later.map(card).join(''):'')+'</div>';
+}
+
+/* chat */
+function chatThread(meId){
+  var ms=S.messages.slice().sort(function(a,b){return new Date(a.ts)-new Date(b.ts);});
+  return '<div class="thread" aria-live="polite">'+ms.map(function(m){
+    var me=m.from===meId,who=m.from==='u1'?E().first:C().first;
+    return '<div class="bubble '+(me?'me':'')+'"><span>'+esc(m.text)+'</span><span class="meta">'+esc(me?'You':who)+' · '+esc(ago(m.ts))+'</span></div>';
+  }).join('')+'</div>';
+}
+function composer(id,ph,form,disabled){
+  return '<form data-form="'+form+'" class="composer"><label class="vh" for="'+id+'">'+esc(ph)+'</label><input id="'+id+'" placeholder="'+esc(ph)+'" autocomplete="off"'+(disabled?' disabled':'')+'><button class="btn" type="submit"'+(disabled?' disabled':'')+' aria-label="Send">'+ic('send')+'</button></form>';
+}
+function chips(list,target){return '<div class="chips">'+list.map(function(x){return '<button class="chip" data-act="quick" data-target="'+target+'" data-text="'+esc(x)+'">'+esc(x)+'</button>';}).join('')+'</div>';}
+function elderTalk(){
+  var seg='<div class="seg wide" role="group" aria-label="Who to talk to"><button data-act="talk" data-v="family" aria-pressed="'+(S.ui.talk==='family')+'">'+esc(t('family'))+'</button><button data-act="talk" data-v="companion" aria-pressed="'+(S.ui.talk==='companion')+'">'+esc(t('companion'))+'</button></div>';
+  var body;
+  if(S.ui.talk==='family'){
+    body=(S.linked?'':'<p class="notice">Link a caregiver to chat with family.</p>')+chatThread('u1')+
+      chips(["I'm fine, don't worry",'Please call me','I need my medicine'],'family')+composer('msg-input','Write to '+C().first,'msg',!S.linked);
+  }else{
+    body='<div class="thread" aria-live="polite">'+S.companion.map(function(m,i){
+      var extra='';
+      if(m.sos)extra='<button class="btn danger sm" data-act="sos-open">'+ic('alert')+'Open SOS</button>';
+      if(m.offer&&!m.used)extra='<button class="btn sm" data-act="tell-caregiver" data-i="'+i+'">Tell '+esc(C().first)+'</button>';
+      if(m.offer&&m.used)extra='<span class="pill good">'+esc(C().first)+' has been told</span>';
+      return '<div class="bubble '+(m.from==='me'?'me':'')+'"><span>'+esc(m.text)+'</span>'+extra+'</div>';
+    }).join('')+'</div>'+chips(['I feel lonely','Tell me a joke','What medicine is next?','I feel dizzy'],'companion')+composer('cmp-input','Say something','cmp');
+    body+='<p class="muted small">The companion answers from simple built-in rules in this prototype. It does not replace a doctor.</p>';
+  }
+  return '<div class="stack"><h1>'+esc(t('talk'))+'</h1>'+seg+body+'</div>';
+}
+
+/* caregiver */
+function linkPrompt(){
+  return '<div class="stack"><h1>Link to a family member</h1><section class="card"><p>Ask the elder to open their Settings and read out their link code. Enter it here to see their check-ins and alerts.</p>'+
+    '<form data-form="link" class="form-row"><label class="vh" for="link-code">Link code</label><input id="link-code" placeholder="SAA-4827" autocomplete="off"><button class="btn" type="submit">Link</button></form>'+
+    '<p class="muted small">Demo code: '+esc(E().code)+'</p></section></div>';
+}
+function copyBtn(text,label){return '<button class="btn ghost sm" data-act="copy" data-text="'+esc(text)+'">'+ic('copy')+esc(label)+'</button>';}
+function cgToday(){
+  if(!S.linked)return linkPrompt();
+  var e=E(),ci=todayCheckin(),now=new Date(),past=now>atTime(now,S.settings.deadline);
+  var tone,head,sub;
+  if(ci){tone=ci.status==='good'?'good':ci.status==='okay'?'warn':'bad';head=ML[ci.status];sub='Checked in at '+fmtTime(ci.ts)+(ci.notes?'. Note: “'+ci.notes+'”':'.');}
+  else if(past){tone='bad';head='Has not checked in';sub='Check-in was due by '+fmt12(S.settings.deadline)+'.';}
+  else{tone='';head='Waiting for check-in';sub='Expected by '+fmt12(S.settings.deadline)+'.';}
+  var open=S.alerts.filter(function(a){return a.status!=='resolved';});
+  var h='<section class="status '+tone+'"><p class="eyebrow">'+esc(e.name)+'</p><h1>'+esc(head)+'</h1><p>'+esc(sub)+'</p>'+
+    '<div class="actions"><button class="btn sm" data-act="tab" data-v="messages">'+ic('chat')+'Message</button><span class="small">'+esc(e.phone)+'</span>'+copyBtn(e.phone,'Copy number')+'</div></section>';
+  if(open.length)h+='<button class="banner" data-act="tab" data-v="alerts">'+ic('alert')+'<span>'+open.length+(open.length>1?' alerts need':' alert needs')+' your attention</span></button>';
+  var os=occurrences().filter(function(o){return o.today;});
+  var doneN=os.filter(function(o){return o.status==='done';}).length;
+  h+='<section class="card"><div class="row" style="padding:0;border:0"><p class="sec-title grow">Today’s reminders</p><span class="small muted">'+doneN+' of '+os.length+' done</span></div>'+
+    (os.length?os.map(function(o){return '<div class="row"><span class="rem-ic '+o.r.type+'" style="width:2.2rem;height:2.2rem;border-radius:10px">'+ic(TYPE_ICON[o.r.type])+'</span><div class="grow"><strong>'+esc(o.r.title)+'</strong></div><span class="when">'+esc(fmt12(o.r.time))+'</span>'+pillFor(o.status).replace(t('upcoming'),'Upcoming').replace(t('done'),'Done').replace(t('overdue'),'Overdue')+'</div>';}).join(''):'<p class="muted">Nothing due today.</p>')+'</section>';
+  h+='<section class="card"><p class="sec-title">Last 7 days</p>'+chart(7)+LEGEND+'</section>';
+  return '<div class="stack">'+h+'</div>';
+}
+function stepper(a){
+  var lit=[true,true,a.acked,a.escalated],labels=['Detected','Push sent','Replied','Escalated'];
+  return '<div class="stepper" aria-label="Alert progress">'+labels.map(function(l,i){return '<div class="step '+(lit[i]?'on':'')+'"><i></i>'+l+'</div>';}).join('')+'</div>';
+}
+function alertCard(a){
+  var live=a.status!=='resolved',ec=secondContact();
+  var statusPill=a.status==='resolved'?'<span class="pill good">Resolved</span>':a.status==='escalated'?'<span class="pill bad">Escalated</span>':a.status==='acknowledged'?'<span class="pill">Replied</span>':'<span class="pill bad">Open</span>';
+  var acts='';
+  if(live){
+    acts='<div class="actions">'+(!a.acked&&a.type!=='sos'?'<button class="btn sm" data-act="ack" data-id="'+a.id+'">I am on it</button>':'')+
+      (!a.escalated&&ec?'<button class="btn ghost sm" data-act="escalate" data-id="'+a.id+'">Alert '+esc(ec.name.split(' ')[0])+'</button>':'')+
+      (a.type==='sos'&&!a.acked?'<button class="btn sm" data-act="ack" data-id="'+a.id+'">I am on my way</button>':'')+
+      '<button class="btn ghost sm" data-act="resolve" data-id="'+a.id+'">Mark resolved</button></div>';
+  }
+  var notified=a.notified?'<p class="small muted">Notified: '+esc(a.notified.join(', '))+'</p>':'';
+  return '<article class="alert '+(live?'open':'')+'"><div class="head"><span class="pill '+ALERT_TONE[a.type]+'">'+esc(ALERT_LABEL[a.type])+'</span><span class="small muted">'+esc(ago(a.ts))+'</span></div>'+
+    '<div><h3>'+esc(a.title)+'</h3><p class="muted">'+esc(a.detail)+'</p></div>'+notified+stepper(a)+
+    '<div class="head">'+statusPill+(a.note?'<span class="small muted">'+esc(a.note)+'</span>':'')+'</div>'+acts+'</article>';
+}
+function cgAlerts(){
+  if(!S.linked)return linkPrompt();
+  var live=S.alerts.filter(function(a){return a.status!=='resolved';}),old=S.alerts.filter(function(a){return a.status==='resolved';});
+  return '<div class="stack"><h1>Alerts</h1><p class="muted">A check runs every few seconds. Alerts that get no reply for 15 minutes go to the second contact.</p>'+
+    (live.length?live.map(alertCard).join(''):'<section class="card"><p><strong>No open alerts.</strong></p><p class="muted">'+esc(E().first)+' is on track today.</p></section>')+
+    (old.length?'<p class="sec-title">Earlier</p>'+old.map(alertCard).join(''):'')+'</div>';
+}
+function cgHistory(){
+  if(!S.linked)return linkPrompt();
+  var days=dayStatuses(14).filter(function(x){return x.status!=='pending';});
+  var checked=days.filter(function(x){return x.c;}).length,unwellN=days.filter(function(x){return x.status==='unwell';}).length;
+  var mins=days.filter(function(x){return x.c;}).map(function(x){var d=new Date(x.c.ts);return d.getHours()*60+d.getMinutes();});
+  var avg=mins.length?Math.round(mins.reduce(function(a,b){return a+b;},0)/mins.length):null;
+  var avgTxt=avg===null?'None':new Date(2000,0,1,Math.floor(avg/60),avg%60).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+  var l7=days.slice(-7),p7=days.slice(-14,-7);
+  var g1=l7.filter(function(x){return x.status==='good';}).length,g0=p7.filter(function(x){return x.status==='good';}).length;
+  var trend=g1>g0?'More good days than the week before.':g1<g0?'Fewer good days than the week before.':'About the same as the week before.';
+  var entries=S.checkins.slice().sort(function(a,b){return new Date(b.ts)-new Date(a.ts);}).slice(0,14);
+  return '<div class="stack"><h1>Wellness history</h1><section class="card"><p class="sec-title">Last 14 days</p>'+chart(14)+LEGEND+
+    '<div class="stats"><div class="stat"><b>'+checked+'/'+days.length+'</b><span>days checked in</span></div><div class="stat"><b>'+unwellN+'</b><span>days not well</span></div><div class="stat"><b>'+esc(avgTxt)+'</b><span>usual check-in time</span></div></div>'+
+    '<p>'+esc(g1+' good days in the last '+l7.length+' ('+g0+' in the '+p7.length+' before). '+trend)+'</p></section>'+
+    '<section class="card"><p class="sec-title">Check-ins</p>'+entries.map(function(c){
+      var tone=c.status==='good'?'good':c.status==='okay'?'warn':'bad';
+      return '<div class="entry"><div class="head"><strong>'+esc(dayLabel(new Date(c.ts)))+' · '+esc(fmtTime(c.ts))+'</strong><span class="pill '+tone+'">'+esc(ML[c.status])+'</span></div>'+(c.notes?'<p class="muted">“'+esc(c.notes)+'”</p>':'')+'</div>';
+    }).join('')+'</section></div>';
+}
+function cgReminders(){
+  var tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);
+  var list=S.reminders.map(function(r){return {r:r,o:occ(r)};});
+  return '<div class="stack"><h1>Reminders</h1><section class="card">'+
+    (list.length?list.map(function(x){
+      var r=x.r,st=x.o&&x.o.today?x.o.status:null;
+      var pill=st==='done'?'<span class="pill good">Done today</span>':st==='overdue'?'<span class="pill warn">Overdue</span>':'';
+      return '<div class="row"><span class="rem-ic '+r.type+'" style="width:2.4rem;height:2.4rem;border-radius:12px">'+ic(TYPE_ICON[r.type])+'</span><div class="grow"><strong>'+esc(r.title)+'</strong><br><span class="small muted">'+esc(TYPE_LABEL[r.type])+' · '+esc(scheduleText(r))+' · '+esc(fmt12(r.time))+'</span></div>'+pill+
+        '<button class="iconbtn" data-act="del-rem" data-id="'+r.id+'" aria-label="Delete '+esc(r.title)+'">'+ic('trash')+'</button></div>';
+    }).join(''):'<p class="muted">No reminders yet.</p>')+'</section>'+
+    '<section class="card"><h2>Add a reminder</h2><form data-form="addrem" class="stack" style="gap:.8rem">'+
+    '<label class="f" for="rem-type">Type<select id="rem-type"><option value="medication">Medication</option><option value="appointment">Appointment</option><option value="activity">Activity</option></select></label>'+
+    '<label class="f" for="rem-title">What is it?<input id="rem-title" required placeholder="Vitamin D, one tablet"></label>'+
+    '<label class="f" for="rem-detail">Details (optional)<input id="rem-detail" placeholder="With a glass of water"></label>'+
+    '<div class="grid2"><label class="f" for="rem-time">Time<input id="rem-time" type="time" value="09:00" required></label>'+
+    '<label class="f" for="rem-repeat">Repeats<select id="rem-repeat"><option value="daily">Every day</option><option value="weekly">Every week</option><option value="once">Once</option></select></label></div>'+
+    '<label class="f" for="rem-date">Date (for weekly and once)<input id="rem-date" type="date" value="'+dkey(tomorrow)+'"></label>'+
+    '<button class="btn" type="submit">Add reminder</button></form></section></div>';
+}
+function cgMessages(){
+  if(!S.linked)return linkPrompt();
+  return '<div class="stack"><h1>Messages</h1>'+chatThread('u2')+chips(['Did you take your tablets?','I will call you this evening','Take care and drink water'],'cg')+composer('msg-input','Write to '+E().first,'msg')+'</div>';
+}
+
+/* settings (both roles) */
+function segSet(k,opts){
+  return '<div class="seg wide" role="group">'+opts.map(function(o){return '<button data-act="set" data-k="'+k+'" data-v="'+o[0]+'" aria-pressed="'+(S.settings[k]===o[0])+'">'+o[1]+'</button>';}).join('')+'</div>';
+}
+function settingsView(){
+  var el=S.ui.role==='elder',e=E(),h='';
+  h+='<section class="card"><h2>Linked family</h2>'+(S.linked?
+    '<p>'+(el?'You are linked with ':'You are linked to ')+'<strong>'+esc(el?C().name:e.name)+'</strong>. Only the two of you can see this data.</p>':
+    '<p>No caregiver is linked.</p>')+
+    (el?'<div><p class="small muted">Your link code</p><span class="code">'+esc(e.code)+'</span></div>':'')+
+    (S.linked?'<div><button class="btn ghost sm" data-act="unlink">Unlink</button></div>':
+      (el?'<div><button class="btn sm" data-act="relink">Link '+esc(C().first)+' again (demo)</button></div>':
+      '<form data-form="link" class="form-row"><label class="vh" for="link-code">Link code</label><input id="link-code" placeholder="SAA-4827" autocomplete="off"><button class="btn" type="submit">Link</button></form><p class="muted small">Demo code: '+esc(e.code)+'</p>'))+'</section>';
+  if(el){
+    h+='<section class="card"><h2>Display</h2><div><p class="small muted">Text size</p>'+segSet('size',[['large','Large'],['xl','Extra large']])+'</div><div><p class="small muted">Language</p>'+segSet('lang',[['en','English'],['hi','हिन्दी']])+'</div></section>';
+  }else{
+    h+='<section class="card"><h2>Check-in deadline</h2><label class="f" for="set-deadline">Alert me if there is no check-in by<input id="set-deadline" type="time" data-set="deadline" value="'+esc(S.settings.deadline)+'"></label><p class="muted small">Set it to an earlier time than now to see the missed check-in alert fire.</p></section>';
+  }
+  h+='<section class="card"><h2>Notifications</h2><label class="switch" for="set-notif"><span>Push notifications</span><input id="set-notif" type="checkbox" data-set="notifications"'+(S.settings.notifications?' checked':'')+'></label><p class="muted small">SOS alerts are always sent.</p></section>';
+  if(!el){
+    h+='<section class="card"><h2>Emergency contacts</h2>'+S.contacts.map(function(c){
+      var role=c.kind==='caregiver'?'Caregiver':c.kind==='second'?'Second contact (escalation)':'Other';
+      return '<div class="row"><div class="grow"><strong>'+esc(c.name)+'</strong><br><span class="small muted">'+esc(c.phone)+' · '+role+'</span></div>'+(c.kind==='caregiver'?'':'<button class="iconbtn" data-act="del-contact" data-id="'+c.id+'" aria-label="Remove '+esc(c.name)+'">'+ic('trash')+'</button>')+'</div>';
+    }).join('')+
+    '<form data-form="addcontact" class="stack" style="gap:.7rem"><div class="grid2"><label class="f" for="c-name">Name<input id="c-name" required></label><label class="f" for="c-phone">Phone<input id="c-phone" required inputmode="tel"></label></div>'+
+    '<label class="f" for="c-kind">Role<select id="c-kind"><option value="second">Second contact (escalation)</option><option value="other">Other</option></select></label><button class="btn" type="submit">Add contact</button></form></section>';
+    h+='<section class="card"><h2>System log</h2><div class="log">'+(S.log.length?S.log.slice(0,10).map(function(x){return '<span>'+esc(fmtTime(x.ts))+'  '+esc(x.msg)+'</span>';}).join(''):'<span>Nothing yet.</span>')+'</div></section>';
+  }
+  h+='<section class="card"><h2>Prototype data</h2><p class="muted small">Everything is stored in this browser only. Resetting brings back the sample family.</p><div><button class="btn ghost sm" data-act="reset">Reset demo data</button></div></section>';
+  return '<div class="stack"><h1>'+esc(el?t('settings'):'Settings')+'</h1>'+h+'</div>';
+}
+
+/* SOS overlay */
+function overlay(){
+  if(!S.ui.sos)return '';
+  var list=S.contacts.filter(function(c){return S.linked||c.kind!=='caregiver';});
+  if(S.ui.sos==='confirm'){
+    return '<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="sos-title"><div class="panel">'+ic('alert','big')+'<h2 id="sos-title">Send an SOS?</h2>'+
+      '<p>'+esc(list.length)+' people will get an alert with your location: '+esc(list.map(function(c){return c.name.split(' (')[0];}).join(', '))+'.</p>'+
+      '<button class="btn danger big" data-act="sos-send">Yes, send help</button><button class="btn ghost big" data-act="sos-cancel" data-autofocus>No, I pressed it by mistake</button></div></div>';
+  }
+  return '<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="sos-title"><div class="panel">'+ic('check','ok')+'<h2 id="sos-title">Help is on the way</h2>'+
+    '<p>Your alert and a location link were sent (demo). Stay where you are if it is safe.</p>'+
+    '<div>'+list.map(function(c){return '<div class="row"><span class="grow"><strong>'+esc(c.name)+'</strong></span><span class="pill good">Alert sent</span></div>';}).join('')+'</div>'+
+    '<button class="btn big" data-act="sos-close" data-autofocus>Back to home</button></div></div>';
+}
+
+/* ---------- render ---------- */
+function render(){
+  var el=S.ui.role==='elder';
+  var valid=tabsFor().map(function(x){return x[0];}).concat(['settings']);
+  if(valid.indexOf(S.ui.tab)<0)S.ui.tab=el?'home':'today';
+  document.documentElement.style.setProperty('--scale',el?(S.settings.size==='xl'?1.2:1.1):1);
+  document.documentElement.lang=(el&&S.settings.lang==='hi')?'hi':'en';
+  var v;
+  if(S.ui.tab==='settings')v=settingsView();
+  else if(el)v=S.ui.tab==='home'?elderHome():S.ui.tab==='reminders'?elderReminders():elderTalk();
+  else v=S.ui.tab==='today'?cgToday():S.ui.tab==='alerts'?cgAlerts():S.ui.tab==='history'?cgHistory():S.ui.tab==='reminders'?cgReminders():cgMessages();
+  $('#root').innerHTML='<div class="app">'+header()+'<main>'+v+'</main></div>'+tabbar()+overlay();
+  var af=$('[data-autofocus]');if(af)af.focus();
+  save();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b)return;
+  var act=b.dataset.act,v=b.dataset.v,id=b.dataset.id,top=true;
+  switch(act){
+    case 'role':S.ui.role=v;S.ui.tab=v==='elder'?'home':'today';S.ui.sos=null;break;
+    case 'tab':S.ui.tab=v;S.ui.sos=null;break;
+    case 'goto-talk':S.ui.tab='talk';S.ui.talk='family';break;
+    case 'talk':S.ui.talk=v;break;
+    case 'mood':submitCheckin(v);S.ui.editCheckin=false;break;
+    case 'change-checkin':S.ui.editCheckin=true;break;
+    case 'cancel-edit':S.ui.editCheckin=false;break;
+    case 'done':markDone(id,false);break;
+    case 'undo':markDone(id,true);break;
+    case 'sos-open':S.ui.sos='confirm';break;
+    case 'sos-cancel':S.ui.sos=null;break;
+    case 'sos-send':sendSOS();break;
+    case 'sos-close':S.ui.sos=null;S.ui.tab='home';break;
+    case 'quick':
+      if(b.dataset.target==='companion'){companionSend(b.dataset.text);return;}
+      sendMessage(b.dataset.target==='cg'?'u2':'u1',b.dataset.text);break;
+    case 'tell-caregiver':
+      var m=S.companion[+b.dataset.i];
+      if(m&&!m.used){m.used=true;
+        addAlert({type:'not_well',key:'report:'+uid(),title:E().first+' told the companion she is not well',detail:'Reported through the companion chat. Please check in with her.'});}
+      break;
+    case 'ack':
+      var a=S.alerts.find(function(x){return x.id===id;});
+      if(a){a.acked=true;if(a.status==='open')a.status='acknowledged';log('alerts.ack '+a.type);pushNote(E().first,C().first+' is on it','You will hear from '+C().first+' soon.');}
+      break;
+    case 'escalate':var a2=S.alerts.find(function(x){return x.id===id;});if(a2)escalate(a2,false);break;
+    case 'resolve':var a3=S.alerts.find(function(x){return x.id===id;});if(a3)resolve(a3,'Resolved by '+C().first+'.');break;
+    case 'copy':
+      try{navigator.clipboard.writeText(b.dataset.text).then(function(){showToast('Copied',b.dataset.text);},function(){showToast('Number',b.dataset.text);});}
+      catch(err){showToast('Number',b.dataset.text);}
+      return;
+    case 'set':S.settings[b.dataset.k]=v;log('settings.update '+b.dataset.k);break;
+    case 'unlink':S.linked=false;log('users.unlink');break;
+    case 'relink':S.linked=true;log('users.link');break;
+    case 'del-rem':S.reminders=S.reminders.filter(function(x){return x.id!==id;});log('reminders.delete');break;
+    case 'del-contact':S.contacts=S.contacts.filter(function(x){return x.id!==id;});log('contacts.delete');break;
+    case 'reset':var ui=S.ui;S=seed();S.ui.role=ui.role;S.ui.tab=ui.role==='elder'?'home':'today';booting=true;runChecks();booting=false;break;
+    default:top=false;
+  }
+  if(top){runChecks();render();}
+});
+document.addEventListener('change',function(e){
+  var el=e.target;if(!el.dataset||!el.dataset.set)return;
+  S.settings[el.dataset.set]=el.type==='checkbox'?el.checked:el.value;
+  log('settings.update '+el.dataset.set);runChecks();render();
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&S.ui.sos==='confirm'){S.ui.sos=null;render();}});
+
+function sendMessage(from,text){
+  text=(text||'').trim();if(!text||!S.linked)return;
+  var to=from==='u1'?'u2':'u1';
+  S.messages.push({id:uid(),from:from,to:to,text:text,ts:new Date().toISOString()});
+  log('messages.add '+from+' to '+to);
+  pushNote(from==='u1'?C().first:E().first,'New message from '+(from==='u1'?E().first:C().first),text);
+  render();
+  var i=$('#msg-input');if(i)i.focus();
+}
+function companionSend(text){
+  text=(text||'').trim();if(!text)return;
+  S.companion.push({from:'me',text:text,ts:new Date().toISOString()});
+  var r=botReply(text);
+  render();
+  setTimeout(function(){
+    S.companion.push({from:'bot',text:r.text,sos:r.sos,offer:r.offer,ts:new Date().toISOString()});
+    render();
+    var i=$('#cmp-input');if(i)i.focus();
+  },600);
+}
+document.addEventListener('submit',function(e){
+  var f=e.target.closest('form[data-form]');if(!f)return;
+  e.preventDefault();
+  var k=f.dataset.form;
+  if(k==='msg'){var i=$('#msg-input');sendMessage(S.ui.role==='elder'?'u1':'u2',i&&i.value);}
+  else if(k==='cmp'){var c=$('#cmp-input');companionSend(c&&c.value);}
+  else if(k==='note'){
+    var n=$('#note-input'),txt=n&&n.value.trim(),ci=todayCheckin();
+    if(txt&&ci){ci.notes=txt;log('checkins.note');pushNote(C().first,E().first+' added a note',txt);render();}
+  }
+  else if(k==='link'){
+    var l=$('#link-code'),val=(l&&l.value||'').trim().toUpperCase();
+    if(val===E().code){S.linked=true;log('users.link');runChecks();showToast('Linked','You can now see '+E().first+'’s check-ins.');render();}
+    else{showToast('Code not found','Check the code and try again. Demo code: '+E().code);}
+  }
+  else if(k==='addrem'){
+    var title=$('#rem-title').value.trim();if(!title)return;
+    var rep=$('#rem-repeat').value,date=$('#rem-date').value||dkey(new Date());
+    var r={id:uid(),type:$('#rem-type').value,title:title,detail:$('#rem-detail').value.trim(),time:$('#rem-time').value||'09:00',repeat:rep,doneOn:[]};
+    if(rep==='once')r.date=date;
+    if(rep==='weekly')r.dow=new Date(date+'T00:00').getDay();
+    S.reminders.push(r);log('reminders.add '+title);
+    pushNote(E().first,'New reminder: '+title,fmt12(r.time)+' · '+scheduleText(r));
+    runChecks();render();
+  }
+  else if(k==='addcontact'){
+    var nm=$('#c-name').value.trim(),ph=$('#c-phone').value.trim();if(!nm||!ph)return;
+    var kind=$('#c-kind').value;
+    if(kind==='second')S.contacts.forEach(function(x){if(x.kind==='second')x.kind='other';});
+    S.contacts.push({id:uid(),name:nm,phone:ph,kind:kind});log('contacts.add '+nm);render();
+  }
+});
+
+/* ---------- start ---------- */
+S=load();
+runChecks();
+booting=false;
+render();
+setInterval(function(){if(!document.hidden&&runChecks())render();},20000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&runChecks())render();});
+})();
+</script>
+
+</body></html>
